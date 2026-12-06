@@ -116,23 +116,36 @@ export const FullyProtectedProvider = ({ children }: { children: React.ReactNode
     }
   );
 
+  // Organizers and judges have an event profile without applying, so the
+  // dashboard is gated on an application existing for this event.
+  const { data: application, isLoading: applicationLoading } = trpc.applications.me.useQuery(
+    undefined,
+    {
+      enabled: Boolean(user),
+      staleTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false
+    }
+  );
+
+  const isLoading = eventLoading || applicationLoading;
+
   useEffect(() => {
-    if (eventLoading) {
+    if (isLoading) {
       nProgress.start();
     } else {
       nProgress.done();
     }
 
-    if (!eventLoading && !eventProfile) {
+    if (!isLoading && (!eventProfile || !application)) {
       router.replace('/application');
     }
 
     return () => {
       nProgress.done();
     };
-  }, [eventLoading, eventProfile, router]);
+  }, [isLoading, eventProfile, application, router]);
 
-  if (eventLoading || !eventProfile) {
+  if (isLoading || !eventProfile || !application) {
     return null;
   }
 

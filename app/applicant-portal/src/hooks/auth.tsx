@@ -192,5 +192,11 @@ export const useRefreshProtectedData = () => {
     });
   };
 
-  return { refetchUserProfile, refetchEventProfile };
+  const refetchApplication = async () => {
+    await queryClient.refetchQueries({
+      queryKey: [['applications', 'me']]
+    });
+  };
+
+  return { refetchUserProfile, refetchEventProfile, refetchApplication };
 };

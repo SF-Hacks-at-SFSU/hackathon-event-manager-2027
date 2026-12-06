@@ -34,25 +34,23 @@ import { FormField } from './types';
 export default function ApplyPage() {
   const router = useRouter();
   const { user } = useBaseProtected();
-  const { refetchEventProfile } = useRefreshProtectedData();
+  const { refetchEventProfile, refetchApplication } = useRefreshProtectedData();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
 
-  // Check if event profile already exists
+  // Check if an application for this event already exists. An event profile
+  // alone (organizers, judges) does not mean the user has applied.
   const {
-    data: eventProfile,
-    isLoading: eventProfileLoading,
-    isFetching: eventProfileFetching
-  } = trpc.eventProfile.me.useQuery(
-    {},
-    {
-      enabled: Boolean(user),
-      staleTime: 0,
-      refetchOnMount: true
-    }
-  );
+    data: existingApplication,
+    isLoading: applicationLoading,
+    isFetching: applicationFetching
+  } = trpc.applications.me.useQuery(undefined, {
+    enabled: Boolean(user),
+    staleTime: 0,
+    refetchOnMount: true
+  });
 
-  const isCheckingProfile = eventProfileLoading || eventProfileFetching;
+  const isCheckingProfile = applicationLoading || applicationFetching;
 
   // Show progress bar when checking or redirecting
   useEffect(() => {
@@ -71,18 +69,18 @@ export default function ApplyPage() {
   useEffect(() => {
     if (isCheckingProfile) return;
 
-    if (eventProfile) {
+    if (existingApplication) {
       setIsRedirecting(true);
       router.replace('/my-dashboard');
     } else {
       setShouldRender(true);
     }
-  }, [eventProfile, isCheckingProfile, router]);
+  }, [existingApplication, isCheckingProfile, router]);
 
   const onSubmissionSuccess = async () => {
     toast.success('Your application was successfully submitted! Redirecting...');
     setIsRedirecting(true);
-    await refetchEventProfile();
+    await Promise.all([refetchEventProfile(), refetchApplication()]);
     router.push('/my-dashboard');
   };
 

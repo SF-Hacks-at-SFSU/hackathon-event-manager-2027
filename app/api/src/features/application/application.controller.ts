@@ -34,15 +34,7 @@ async function buildCreateData(
     Object.entries(input).filter(([, v]) => v !== undefined)
   ) as Partial<CreateApplicationInput>;
 
-  // 1️⃣ Create or find the user's eventProfile
-  await prisma.eventProfile.create({
-    data: {
-      eventId,
-      profileId: userId // assuming userId === profileId (if not, fix this)
-    }
-  });
-
-  // 2️⃣ Return Prisma-compliant data
+  // The event profile is upserted inside the transaction in createOrUpdateApplication.
   return {
     userId,
     eventId,
@@ -79,7 +71,8 @@ export async function createOrUpdateApplication(
 
     const eventProfile = await tx.eventProfile.upsert({
       where: { profileId_eventId: { profileId: userId, eventId } },
-      update: roleEnum ? { role: roleEnum } : {},
+      // Keep an existing role (organizer, judge, ...) so applying never demotes staff.
+      update: {},
       create: {
         profileId: userId,
         eventId,
