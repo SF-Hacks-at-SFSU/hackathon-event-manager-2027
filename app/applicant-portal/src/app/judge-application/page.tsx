@@ -230,8 +230,7 @@ export default function JudgeApplicationPage() {
     return (
       <main className="mx-auto w-full max-w-3xl">
         <div className="portal-surface space-y-5 px-6 py-10 sm:px-10">
-          <EventHeader />
-          <p className="portal-eyebrow">Judge application</p>
+          <EventHeader label="Judge application" />
           <h2 className="text-2xl font-semibold tracking-tight">Application received</h2>
           <p className="portal-copy">
             Thanks for applying to judge, {existing.data.fullName}. Our team will review your
@@ -333,7 +332,7 @@ export default function JudgeApplicationPage() {
       <div className="portal-surface overflow-hidden">
         <div className="border-b border-white/8 px-6 py-7 sm:px-10 sm:py-9">
           <div className="space-y-5">
-            <EventHeader />
+            <EventHeader label="Judge application" />
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                 <span>
@@ -364,7 +363,7 @@ export default function JudgeApplicationPage() {
 
         <div className="px-6 py-8 sm:px-10 sm:py-10">
           <div className="mb-8 space-y-2">
-            <p className="portal-eyebrow">Judge application</p>
+            <p className="portal-eyebrow">{STEPS[step].key}</p>
             <h2 className="text-2xl font-semibold tracking-tight">{STEPS[step].label}</h2>
             {step === 1 && (
               <p className="portal-copy max-w-2xl">

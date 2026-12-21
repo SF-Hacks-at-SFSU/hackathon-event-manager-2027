@@ -12,13 +12,19 @@ function formatEventDate(value?: string | Date | null) {
   }).format(new Date(value));
 }
 
-export default function EventHeader({ compact = false }: { compact?: boolean }) {
+export default function EventHeader({
+  compact = false,
+  label = 'Participant application'
+}: {
+  compact?: boolean;
+  label?: string;
+}) {
   const { data: event } = trpc.events.me.useQuery(undefined, { retry: false });
   const eventDate = formatEventDate(event?.startDate);
 
   return (
     <div className="flex flex-col items-start justify-center gap-3">
-      <p className="portal-eyebrow">Participant application</p>
+      <p className="portal-eyebrow">{label}</p>
       <h1 className={compact ? 'text-3xl font-semibold tracking-tight' : 'portal-heading'}>
         {event?.name || 'SF Hacks'}
       </h1>
