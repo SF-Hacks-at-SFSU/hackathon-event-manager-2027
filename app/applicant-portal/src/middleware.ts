@@ -5,7 +5,12 @@ export function middleware(request: NextRequest) {
   const pathSegments = request.nextUrl.pathname.split('/');
   const eventSlug = pathSegments[2];
   const destination = request.nextUrl.clone();
-  destination.pathname = pathSegments[3] === 'check-in' ? '/check-in' : '/';
+  destination.pathname =
+    pathSegments[3] === 'check-in'
+      ? '/check-in'
+      : pathSegments[3] === 'judge'
+        ? '/judge-application'
+        : '/';
 
   if (!isEventSlug(eventSlug)) {
     destination.searchParams.set('event-error', 'not-found');

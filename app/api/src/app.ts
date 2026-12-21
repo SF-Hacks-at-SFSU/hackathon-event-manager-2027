@@ -11,7 +11,8 @@ import { createContext } from './core/context';
 
 const app: Application = express();
 
-app.use(express.json());
+// Judge applications upload a resume and headshot as base64 (4 MB max each).
+app.use(express.json({ limit: '8mb' }));
 app.use(helmet());
 app.use('/email', emailRoutes);
 

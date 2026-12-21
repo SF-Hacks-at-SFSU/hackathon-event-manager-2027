@@ -9,6 +9,7 @@ import { announcementsRouter } from '../features/announcements/announcements.rou
 import { emailTemplatesRouter } from '../email/email.templates.routes';
 import { checkInRouter } from '../features/checkIn/checkIn.routes';
 import { authRouter } from '../features/auth/auth.routes';
+import { judgeApplicationRouter } from '../features/judgeApplication/judgeApplication.routes';
 import { t } from './trpc';
 
 export const trpcRouter = t.router({
@@ -16,6 +17,7 @@ export const trpcRouter = t.router({
   events: eventRouter,
   teams: teamsRouter,
   applications: applicationRouter,
+  judgeApplications: judgeApplicationRouter,
   schools: schoolsRouter,
   profile: userProfileRouter,
   eventProfile: eventProfileRouter,

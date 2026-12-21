@@ -45,8 +45,7 @@ export default function ChooseRolePage() {
           title="Participate as a Judge"
           body="Judges at SF Hacks evaluate each team's project based on specific criteria set by the organizers, assessing factors such as creativity, technical implementation, and user experience design to determine the winning projects."
           onPrimary={() =>
-            //TODO: Add proper role selection link.
-            handleRoleSelection('judge', 'https://tally.so/r/GxxKpL')
+            handleRoleSelection('judge', '/authenticate?returnTo=%2Fjudge-application')
           }
           Icon={Icons.gavel}
           disabled={enableRoleSelection}
