@@ -40,17 +40,17 @@ export default function ApplyPage() {
 
   // Check if an application for this event already exists. An event profile
   // alone (organizers, judges) does not mean the user has applied.
-  const {
-    data: existingApplication,
-    isLoading: applicationLoading,
-    isFetching: applicationFetching
-  } = trpc.applications.me.useQuery(undefined, {
-    enabled: Boolean(user),
-    staleTime: 0,
-    refetchOnMount: true
-  });
+  const { data: existingApplication, isLoading: applicationLoading } =
+    trpc.applications.me.useQuery(undefined, {
+      enabled: Boolean(user),
+      staleTime: 0,
+      refetchOnMount: true,
+      // Re-checking on tab focus used to hide the whole form until it finished.
+      refetchOnWindowFocus: false
+    });
 
-  const isCheckingProfile = applicationLoading || applicationFetching;
+  // Only the first check blocks rendering; background refetches keep the form on screen.
+  const isCheckingProfile = applicationLoading;
 
   // Show progress bar when checking or redirecting
   useEffect(() => {

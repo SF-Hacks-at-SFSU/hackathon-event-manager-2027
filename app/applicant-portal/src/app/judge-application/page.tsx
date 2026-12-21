@@ -166,10 +166,46 @@ export default function JudgeApplicationPage() {
   const [fileNames, setFileNames] = useState({ resume: '', headshot: '' });
   const [uploading, setUploading] = useState<'resume' | 'headshot' | null>(null);
 
-  const existing = trpc.judgeApplications.me.useQuery(undefined, { enabled: Boolean(user) });
+  const existing = trpc.judgeApplications.me.useQuery(undefined, {
+    enabled: Boolean(user),
+    retry: 1,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000
+  });
+  const draftKey = user ? `judge-application-draft:${user.id}` : null;
+  const [draftLoaded, setDraftLoaded] = useState(false);
+
+  // Keep answers if the applicant leaves the page and comes back.
+  useEffect(() => {
+    if (!draftKey || draftLoaded) return;
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved) {
+        const draft = JSON.parse(saved) as {
+          values?: Partial<Values>;
+          step?: number;
+          fileNames?: typeof fileNames;
+        };
+        if (draft.values) setValues((v) => ({ ...v, ...draft.values }));
+        if (typeof draft.step === 'number')
+          setStep(Math.min(Math.max(draft.step, 0), STEPS.length - 1));
+        if (draft.fileNames) setFileNames(draft.fileNames);
+      }
+    } catch {}
+    setDraftLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (!draftKey || !draftLoaded) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ values, step, fileNames }));
+    } catch {}
+  }, [draftKey, draftLoaded, values, step, fileNames]);
   const upload = trpc.judgeApplications.uploadFile.useMutation();
   const submit = trpc.judgeApplications.submit.useMutation({
     onSuccess: () => {
+      if (draftKey) localStorage.removeItem(draftKey);
       toast.success('Thanks! Your judge application was submitted.');
       void existing.refetch();
     },
@@ -224,7 +260,30 @@ export default function JudgeApplicationPage() {
     });
   }
 
-  if (existing.isLoading) return null;
+  if (existing.isLoading) {
+    return (
+      <div className="flex justify-center py-24">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (existing.isError) {
+    return (
+      <main className="mx-auto w-full max-w-3xl">
+        <div className="portal-surface space-y-4 px-6 py-10 sm:px-10">
+          <EventHeader label="Judge application" />
+          <p className="portal-copy">
+            We couldn&apos;t load the judge application right now. Please refresh the page in a
+            moment.
+          </p>
+          <Button variant="outline" onClick={() => void existing.refetch()}>
+            Try again
+          </Button>
+        </div>
+      </main>
+    );
+  }
 
   if (existing.data) {
     return (
